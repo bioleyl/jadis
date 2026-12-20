@@ -69,7 +69,7 @@ mountVNodes(document.querySelector('#app') as HTMLElement, [list]);
 mountVNodes(parent: HTMLElement | ShadowRoot | DocumentFragment, children: Array<Node | VNode | string | number>): void;
 ```
 
-A VNode whose tag is a component class instantiates that component, sets its props, and appends it — the component then runs its normal lifecycle. Values follow the JSX rules: keys holding a `-`, or starting with `data-` or `aria-`, become attributes; `on*` functions become listeners; everything else is assigned as a property.
+A VNode whose tag is a component class instantiates that component, sets its props, and appends it — the component then runs its normal lifecycle. Values follow the [JSX rules](../api/jsx-css-helpers.md#props).
 
 ## See also
 

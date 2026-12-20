@@ -1,4 +1,4 @@
-# createSelector()
+# createSelector() and isComponentSelector()
 
 Validates and creates a component selector string for use in `static selector`. Ensures the name is a valid custom element name: lowercase, starting with a letter, with at least one hyphen (`my-card`, `my-big-card`).
 
@@ -60,6 +60,18 @@ isComponentSelector('-bad');              // false (leading hyphen)
 isComponentSelector('bad-');              // false (trailing hyphen)
 isComponentSelector('My-Card');           // false (uppercase)
 isComponentSelector('font-face');         // false (reserved)
+```
+
+Use it when the name arrives at runtime, from a plugin or a CMS, and you want to go on without it rather than stop:
+
+```typescript
+for (const [name, component] of Object.entries(pluginComponents)) {
+  if (!isComponentSelector(name)) {
+    console.warn(`Skipping "${name}": not a valid custom element name`);
+    continue;
+  }
+  customElements.define(name, component);
+}
 ```
 
 ## Best Practices

@@ -123,58 +123,21 @@ templateHtml(): Node {
 }
 ```
 
-A JSX prop on a component sets a **property** of the element, not an HTML attribute. When the property is a `useChange` field, its `.set()` is called:
-
-```tsx
-templateHtml(): Node {
-  return (
-    <name-input
-      label="Your name"
-      placeholder="Enter your name"
-      class="my-input"
-    />
-  );
-}
-```
-
-Here `label` and `placeholder` are assigned as `element.label` and `element.placeholder`; only `class` becomes an attribute. A `useAttributes` callback for `label` therefore does **not** run. To set attributes, use `attrs` or a hyphenated name (`data-*`, `aria-*`, `my-attr`):
-
-```tsx
-<name-input attrs={{ label: 'Your name' }} data-size="large" />
-```
-
-On standard elements, use the DOM property names: `htmlFor`, `tabIndex`.
+A JSX prop on a component sets a **property**, not an attribute. [JSX props](../api/jsx-css-helpers.md#props) lists what each prop becomes.
 
 :::warning Register components before rendering them
 Import (and so register) a component's module before a template renders it. A property set on an element that is not upgraded yet is shadowed by the class field once the element upgrades.
 :::
 
+### What changes later
+
+A template is drawn once: an expression in it is read when the node is made, and not again. Write what changes from a [`useChange()`](../state/use-change.md) callback, and see [Update a List](./lists.md) for rows that come and go.
+
 ## Notes on shadow DOM
 
-By default, all *Jadis* components are rendered using a shadow DOM. This provides style and markup encapsulation, preventing unintended side effects from global CSS and ensuring predictable component behavior.
+A component's template goes in its shadow root, apart from the page's styles. [Shadow DOM](./shadow-dom.md) explains what that changes, and when to turn it off with `static readonly useShadowDom = false`.
 
-In some cases, it may be desirable to render a component without a Shadow DOM. This can be achieved by setting the static readonly property `useShadowDom` to `false`.
+## See Also
 
-## When to disable the Shadow DOM
-
-Disabling the Shadow DOM is recommended in the following scenarios:
-
-- **Global styling requirements**: when a component must inherit styles from a global stylesheet or a CSS framework that relies on global selectors.
-- **Integration with third party libraries**: when using libraries or scripts that expect direct access to the DOM tree and do not support Shadow DOM boundaries.
-- **Progressive enhancement or legacy environments**: when building components intended to enhance existing markup or integrate into legacy codebases where Shadow DOM usage is not feasible.
-- **SEO or tooling constraints**: when specific tools, crawlers, or testing utilities do not fully support Shadow DOM and require access to the light DOM.
-
-### Example without a Shadow DOM
-
-```tsx
-export class TestComponentNoShadow extends Jadis {
-  static readonly selector = 'test-no-shadow';
-  static readonly useShadowDom = false;
-
-  templateHtml(): Node {
-    return <div>Hello</div>;
-  }
-}
-
-TestComponentNoShadow.register();
-```
+- [JSX and `css()`](../api/jsx-css-helpers.md): every rule of JSX in *Jadis*.
+- [Styles](../templating/css.md): styling what the template draws.

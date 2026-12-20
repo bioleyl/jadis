@@ -1,127 +1,247 @@
-# First Component
+# Your First Component
 
-## The Essentials of a *Jadis* Component
+In this lesson you build a click counter: a button that counts its clicks, with its own style. You need [Node.js](https://nodejs.org) 22 or newer and a terminal. Each step ends with what you should see.
 
-- A component in **@jadis/core** is a class that extends from *Jadis*
-  
-  ```javascript
-    class MyComponent extends Jadis {}
-  ```
+The steps use TypeScript. To follow them in JavaScript, use the `js` boilerplate and the JavaScript tab of the [complete component](#the-complete-component).
 
-- The component needs a selector property in order to be used in the DOM
-  
-  :::code-group
-  
-  ```javascript
-    export class MyComponent extends Jadis {
-      static selector = createSelector('my-component');
-    }
-    // use createSelector() to safely check the selector is of type 
-    // ${string}-${string} 
-  ```
+## 1. Create the project
 
-  ```typescript
-    export class MyComponent extends Jadis {
-      static readonly selector = createSelector('my-component');
-    }
-    // selector property needs to be readonly
-  ```
-
-- The component needs to be registered by calling the `register()` method
-
-  ```javascript
-    export class MyComponent extends Jadis {
-      ...
-    }
-
-    MyComponent.register();
-  ```
-
-Now, let’s build a real component using **@jadis/core**!
-
-## Define a CounterButton Component
-
-We’ll create a reusable button that shows a label and keeps track of how many times it's clicked.
-
-::: code-group
-
-```jsx
-/// <reference types="@jadis/core/jsx-runtime" />
-/** @jsxImportSource @jadis/core */
-
-import { Jadis, createSelector } from '@jadis/core';
-
-class CounterButton extends Jadis {
-  static selector = createSelector('counter-component');
-
-  count = this.useChange(0, (val) => {
-    this._refs.count.textContent = val.toString();
-  }, { immediate: true });
-
-  _refs = this.useRefs((ref) => ({
-    count: ref('span'),
-    incrementButton: ref('button'),
-  }));
-
-  templateHtml() {
-    return (
-      <>
-        <p>Count: <span></span></p>
-        <button>Increment</button>
-      </>
-    );
-  }
-
-  onConnect() {
-    this.on(this._refs.incrementButton, 'click', () => this.count.set((v) => v + 1));
-  }
-}
-
-CounterButton.register();
+```bash
+npx @jadis/create ts my-first-app
+cd my-first-app
+npm install
+npm run dev
 ```
+
+Open the address the terminal shows, `http://localhost:5173` by default. **You should see** the boilerplate's page: a logo, a name field and three counters. Leave the server running: the page follows each file you save.
+
+## 2. Write a component
+
+A component is a class that extends `Jadis`. Create `src/components/ClickCounter.tsx`:
 
 ```tsx
 import { Jadis } from '@jadis/core';
 
-class CounterButton extends Jadis {
-  static readonly selector = 'counter-component';
-
-  private readonly count = this.useChange(0, (val) => {
-    this._refs.count.textContent = val.toString();
-  }, { immediate: true });
-
-  private readonly _refs = this.useRefs((ref) => ({
-    count: ref('span'),
-    incrementButton: ref('button'),
-  }));
+export default class ClickCounter extends Jadis {
+  static readonly selector = 'click-counter';
 
   templateHtml(): Node {
     return (
       <>
-        <p>Count: <span></span></p>
-        <button>Increment</button>
+        <p>Clicks: <span /></p>
+        <button type="button">Click me</button>
+      </>
+    );
+  }
+}
+
+ClickCounter.register();
+```
+
+- `selector` is the component's HTML tag. It is in lower case and has a hyphen, as the browser requires of custom elements.
+- `templateHtml()` returns the component's DOM, written in JSX.
+- `register()` gives the tag to the browser.
+
+## 3. Put it on the page
+
+Import the component in `src/main.ts`, so that it is registered:
+
+```typescript
+import './components/ClickCounter';
+import './router';
+```
+
+Then use its tag in `index.html`, above the app:
+
+```html
+<body>
+  <click-counter></click-counter>
+  <div id="app"></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+```
+
+**You should see** "Clicks:" and a button at the top of the page. The button does nothing yet.
+
+## 4. Show the count
+
+Add two fields to the class, above `templateHtml()`:
+
+```tsx
+private readonly _refs = this.useRefs((ref) => ({
+  count: ref('span'),
+  button: ref('button'),
+}));
+
+private readonly _count = this.useChange(0, (count) => {
+  this._refs.count.textContent = count.toString();
+}, { immediate: true });
+```
+
+- `useRefs` names the elements of the template you need again.
+- `useChange` holds a value, and calls your function when the value changes: that function writes it on the page. `immediate` calls it once at the start, with 0.
+
+**You should see** "Clicks: 0".
+
+## 5. Count the clicks
+
+Add `onConnect()` below `templateHtml()`. *Jadis* calls it once the component is on the page:
+
+```tsx
+onConnect(): void {
+  this.on(this._refs.button, 'click', () => this._count.set((count) => count + 1));
+}
+```
+
+Click the button. **You should see** the number go up by one at each click.
+
+The template is drawn once. A click changes the value, the value's function changes one `<span>`, and nothing else is drawn again.
+
+## 6. Style it
+
+Import `css` with `Jadis`:
+
+```tsx
+import { css, Jadis } from '@jadis/core';
+```
+
+Then add `templateCss()` to the class:
+
+```tsx
+templateCss(): string {
+  return css`
+    :host {
+      display: block;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    button {
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      background: rebeccapurple;
+      color: white;
+    }
+  `;
+}
+```
+
+**You should see** a purple button in your counter. The boilerplate's own buttons have not changed: a component's styles stay inside it. `:host` is the component's own element.
+
+## The complete component
+
+::: code-group
+
+```tsx [TypeScript]
+import { css, Jadis } from '@jadis/core';
+
+export default class ClickCounter extends Jadis {
+  static readonly selector = 'click-counter';
+
+  private readonly _refs = this.useRefs((ref) => ({
+    count: ref('span'),
+    button: ref('button'),
+  }));
+
+  private readonly _count = this.useChange(0, (count) => {
+    this._refs.count.textContent = count.toString();
+  }, { immediate: true });
+
+  templateHtml(): Node {
+    return (
+      <>
+        <p>Clicks: <span /></p>
+        <button type="button">Click me</button>
       </>
     );
   }
 
+  templateCss(): string {
+    return css`
+      :host {
+        display: block;
+        padding: 1rem;
+        text-align: center;
+      }
+
+      button {
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        background: rebeccapurple;
+        color: white;
+      }
+    `;
+  }
+
   onConnect(): void {
-    this.on(this._refs.incrementButton, 'click', () => this.count.set((v) => v + 1));
+    this.on(this._refs.button, 'click', () => this._count.set((count) => count + 1));
   }
 }
 
-CounterButton.register();
+ClickCounter.register();
+```
+
+```jsx [JavaScript]
+/// <reference types="@jadis/core/jsx-runtime" />
+/** @jsxImportSource @jadis/core */
+
+import { createSelector, css, Jadis } from '@jadis/core';
+
+export default class ClickCounter extends Jadis {
+  static selector = createSelector('click-counter');
+
+  refs = this.useRefs((ref) => ({
+    count: ref('span'),
+    button: ref('button'),
+  }));
+
+  count = this.useChange(0, (count) => {
+    this.refs.count.textContent = count.toString();
+  }, { immediate: true });
+
+  templateHtml() {
+    return (
+      <>
+        <p>Clicks: <span /></p>
+        <button type="button">Click me</button>
+      </>
+    );
+  }
+
+  templateCss() {
+    return css`
+      :host {
+        display: block;
+        padding: 1rem;
+        text-align: center;
+      }
+
+      button {
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        background: rebeccapurple;
+        color: white;
+      }
+    `;
+  }
+
+  onConnect() {
+    this.on(this.refs.button, 'click', () => this.count.set((count) => count + 1));
+  }
+}
+
+ClickCounter.register();
 ```
 
 :::
 
-Then in your HTML, you can use it simply by using its tag name:
+In JavaScript, the file is `src/components/ClickCounter.jsx`, and [`createSelector()`](../api/create-selector.md) checks the tag's name.
 
-```html
-<counter-component></counter-component>
-```
+## Next
 
-Or you can use it with `toTemplate()`, see [dedicated page](../templating/to-template.md) on the documentation.
+You have written a component, kept a value in it, and changed the page when the value changed. From here:
 
-## Adding style with CSS
-
-See [documentation about adding style](../templating/css.md).
+- [Test a component](./testing.md): check this counter with Vitest.
+- [Lifecycle](./lifecycle.md): when each part of a component runs.
+- [Child to Parent](../communication/child-to-parent.md): tell the rest of the page that the count changed.
+- [Routing](../routing/overview.md): give your app several pages.

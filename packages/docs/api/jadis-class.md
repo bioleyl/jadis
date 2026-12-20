@@ -30,7 +30,7 @@ MyComponent.register();
 
 ### `toTemplate(options?, slotted?)`
 
-Creates and returns a component instance with optional properties, attributes, and slotted content.
+Creates and returns a component instance with optional properties, attributes, and slotted content. The slotted fragment is copied: listeners on its nodes are not kept.
 
 ```typescript
 const slotted = document.createDocumentFragment();
@@ -73,6 +73,14 @@ Override these methods to respond to lifecycle events:
 | `onDisconnect()` | When the component is removed from the DOM. |
 
 See [Lifecycle](../guides/lifecycle.md) for details.
+
+## For base classes of your own
+
+| Property | Type | Description |
+|---|---|---|
+| `onConnectActions` | `Array<() => void>` | Protected. Callbacks waiting for the component to connect: each runs once, in order, when the template exists and before the browser paints. |
+
+See [Extending Jadis](../guides/extending-jadis.md).
 
 ## Template methods
 

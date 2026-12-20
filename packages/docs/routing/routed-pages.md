@@ -41,6 +41,31 @@ When the page is kept, the router also updates the parameters' attributes: it se
 
 A page without `onRoute` behaves as before: it is created again at each navigation.
 
+### Loading data for each route
+
+A kept page may be asked for a new route while the last one still loads. Cancel the former request, so that the newest wins. Here every route of the page has an `:id`:
+
+```tsx
+private _loading?: AbortController;
+
+onRoute(route: ActiveRoute): void {
+  this._loading?.abort();
+  this._loading = new AbortController();
+  void this.load(route.params.id, AbortSignal.any([this._loading.signal, this.killSignal]));
+}
+
+private async load(id: string, signal: AbortSignal): Promise<void> {
+  try {
+    const response = await fetch(`/api/users/${encodeURIComponent(id)}`, { signal });
+    this.user.set(await response.json());
+  } catch (error) {
+    if (!signal.aborted) {
+      this.showError(error);
+    }
+  }
+}
+```
+
 ## Holding the Person Back: `canLeave`
 
 ```tsx

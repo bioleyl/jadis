@@ -33,7 +33,6 @@ interface RouterOptions {
 ```
 
 With `links: true`, a click on a link to one of the routes, in a shadow root too, navigates without loading the page again. A click with a modifier key or another button, and a link with a `target`, a `download` or `rel="external"`, to another origin or to a path no route matches, are left to the browser.
-```
 
 ## Properties
 

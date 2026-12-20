@@ -1,6 +1,6 @@
 # Lifecycle
 
-Every Jadis component follows the [Custom Elements lifecycle](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements#customization_reference). Jadis exposes the most important hooks as protected methods you can override.
+Every Jadis component follows the [Custom Elements lifecycle](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements#customization_reference). Jadis exposes the most important hooks as methods you can override.
 
 ## Lifecycle Hooks
 
@@ -40,6 +40,15 @@ page.shadowRoot?.querySelector('button')?.click();
 ```
 
 Neither waits for what a component starts later, such as a request: wait for that by what it draws.
+
+:::warning With fake timers
+`onConnect` and the first `onRoute` run on a timer. A test that uses fake timers runs the pending ones before it restores the real ones, or they are dropped and `Jadis.settled()` waits for calls that never come:
+
+```typescript
+vi.runOnlyPendingTimers();
+vi.useRealTimers();
+```
+:::
 
 ### `onDisconnect()`
 

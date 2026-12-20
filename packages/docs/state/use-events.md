@@ -74,13 +74,13 @@ MyComponent.register();
 
 ## Emission
 
-Events are dispatched as `CustomEvent` objects on the component itself. They do not bubble and do not cross shadow roots: only listeners registered on that component receive them. The callback receives the `detail` (the data passed to `emit()`) directly, then the event itself:
+Events are dispatched as `CustomEvent` objects on the component itself. They do not bubble and do not cross shadow roots: only listeners registered on that component receive them. The callback receives the `detail` (the data passed to `emit()`) directly, then the event itself. An event emitted before a listener is registered is not replayed to it:
 
 ```typescript
-this.events.emit('dataLoaded', { items: [1, 2, 3] });
 this.events.register('dataLoaded', (detail) => {
   console.log(detail.items);
 });
+this.events.emit('dataLoaded', { items: [1, 2, 3] });
 ```
 
 ## Cancelling an event

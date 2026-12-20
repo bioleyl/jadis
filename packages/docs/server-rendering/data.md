@@ -29,6 +29,26 @@ export class RecipePage extends Jadis implements RoutedPage {
     }
     void this.load(route, browserApi);
   }
+
+  /** The recipe the page holds, undefined until it is loaded. */
+  private shownSlug(): string | undefined {
+    const data = this.data.get();
+    return data?.found ? data.recipe.slug : data?.slug;
+  }
+
+  // templateHtml(), and draw(data), which writes the recipe in it
+}
+```
+
+The types say what a page may be given, and what the server entry may ask it:
+
+```ts
+type RecipeView = { found: true; recipe: Recipe } | { found: false; slug: string };
+
+interface LoadingPage {
+  load(route: ActiveRoute, api: Api): Promise<void>;
+  httpStatus?(): number;
+  pageTitle?(): string;
 }
 ```
 
@@ -46,13 +66,21 @@ A missing record is a state the page draws, not an error: `{ found: false }` let
 The pages call the same API in both places, through a small interface:
 
 ```ts
+/** The answer's JSON; an error when the API failed, so that the page answers a 500 instead of drawing the failure. */
+async function jsonOf(response: Response) {
+  if (!response.ok) {
+    throw new Error(`The API answered ${response.status}`);
+  }
+  return response.json();
+}
+
 export function createApi(request: (path: string) => Promise<Response>): Api {
   return {
     recipe: async (slug) => {
       const response = await request(`/api/recipes/${encodeURIComponent(slug)}`);
-      return response.status === 404 ? undefined : response.json();
+      return response.status === 404 ? undefined : jsonOf(response);
     },
-    recipes: async (query) => (await request(`/api/recipes?q=${encodeURIComponent(query)}`)).json(),
+    recipes: async (query) => jsonOf(await request(`/api/recipes?q=${encodeURIComponent(query)}`)),
   };
 }
 
@@ -124,12 +152,24 @@ The data a page writes is the visitor's own, the same they see. Trim what the AP
 
 ```ts
 const rendered = await renderRoute(routes, url, { prepare });
+if (!rendered) {
+  return { body: '', status: 404 };
+}
 const page = loads(rendered.page) ? rendered.page : undefined;
 return {
   body: rendered.body,
   head: `<title>${escapeText(page?.pageTitle?.() ?? 'Recipes')} · Cooking</title>`,
-  status: page?.httpStatus?.() ?? 200,
+  status: page?.httpStatus?.() ?? (rendered.route.name === 'notFound' ? 404 : 200),
 };
+```
+
+`loads` tells the pages that load their data, and `escapeText` keeps a title from being read as HTML:
+
+```ts
+const loads = (page: HTMLElement): page is HTMLElement & LoadingPage =>
+  'load' in page && typeof page.load === 'function';
+
+const escapeText = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 ```
 
 ```tsx
@@ -157,3 +197,8 @@ A page is an `HTMLElement`: a method named `title` or a field named `hidden` rep
 | The API fails, `load` throws | 500, from Fastify's error handler |
 
 Public pages, the same for everyone, can be cached: `cache-control: public, max-age=60` lets a CDN serve them.
+
+## Next
+
+- [Taking Over in the Browser](./takeover.md): how the data in the markup reaches the components.
+- [@jadis/fastify](../api/fastify.md): every option of the plugin.

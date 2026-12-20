@@ -70,7 +70,7 @@ Shows the texts of a locale: loads them the first time, sets the page's `lang`, 
 await i18n.setLocale('fr');
 ```
 
-When it is called again before a load ends, the locale asked last wins. A load that fails rejects, keeps the locale shown, and is tried again next time. Asking for the locale shown does nothing.
+When it is called again before a load ends, the locale asked last wins. A load that fails rejects, keeps the locale shown, and is tried again next time. Asking for the locale shown sets the page's `lang` and emits nothing.
 
 ### `match(languages?)`
 

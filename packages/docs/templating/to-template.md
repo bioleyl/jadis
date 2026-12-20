@@ -1,4 +1,4 @@
-# Add *Jadis* components to the template
+# `toTemplate()` and components in a template
 
 *Jadis* components can be used directly as JSX elements in `templateHtml()`. This is the recommended approach for embedding components.
 
@@ -20,31 +20,13 @@ templateHtml(): Node {
 
 ### Passing props
 
-A JSX prop on a component sets a **property** of the element, not an HTML attribute. When the property is a `useChange` field, its `.set()` is called:
+A JSX prop on a component sets a **property** of the element; when the property is a `useChange` field, its `.set()` is called. To set an attribute, use `attrs`:
 
 ```tsx
-templateHtml(): Node {
-  return (
-    <name-input
-      label="Your name"
-      placeholder="Enter your name"
-      class="my-input"
-    />
-  );
-}
+<name-input label="Your name" attrs={{ name: 'person' }} />
 ```
 
-Here `label` and `placeholder` are assigned as `element.label` and `element.placeholder`; only `class` becomes an attribute. A `useAttributes` callback for `label` therefore does **not** run. To set attributes, use `attrs` or a hyphenated name (`data-*`, `aria-*`, `my-attr`):
-
-```tsx
-<name-input attrs={{ label: 'Your name' }} data-size="large" />
-```
-
-On standard elements, use the DOM property names: `htmlFor`, `tabIndex`.
-
-:::warning Register components before rendering them
-Import (and so register) a component's module before a template renders it. A property set on an element that is not upgraded yet is shadowed by the class field once the element upgrades.
-:::
+[JSX props](../api/jsx-css-helpers.md#props) lists every rule, and [Templates](../guides/templates.md#using-jadis-components) why a component is registered before it is rendered.
 
 ### Passing slotted content (children)
 
@@ -61,23 +43,11 @@ templateHtml(): Node {
 }
 ```
 
-### With class and className
-
-Both `class` and `className` work:
-
-```typescript
-templateHtml(): Node {
-  return (
-    <user-card className="profile-card" title="John" />
-  );
-}
-```
-
 ## Using `toTemplate()` programmatically
 
 The `toTemplate()` static method is still available for creating component instances programmatically:
 
-```typescript
+```tsx
 templateHtml(): Node {
   return (
     <div>
@@ -101,3 +71,7 @@ const component = MyComponent.toTemplate(
   fragment
 );
 ```
+
+:::warning The slotted content is copied
+`toTemplate()` slots a copy of the fragment (`cloneNode(true)`): listeners added to its nodes, and properties set on its components, do not come along. To slot the nodes themselves, write them as JSX children, or append them to the component it returns: `component.append(fragment)`.
+:::

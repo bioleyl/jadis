@@ -48,6 +48,8 @@ interface ServerTools {
   fetch: typeof fetch;
   /** The server's own address, to call its API: http://localhost:3000 */
   origin: string;
+  /** Keeps a stylesheet as a file the plugin serves, and gives its address: pass it to renderRoute as `styles`. */
+  styles: (css: string) => string;
 }
 
 interface PageResponse {

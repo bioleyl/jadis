@@ -42,4 +42,12 @@ features:
     title: Event-Driven Communication
     details: Communicate between components using a type-safe event bus, custom events, or direct property access.
     link: /communication/cross-components
+  - icon: 🖥️
+    title: Server Rendering
+    details: Render pages to HTML with Fastify or any Node server. The browser paints them before any script runs, then the components take over.
+    link: /server-rendering/overview
+  - icon: 🌍
+    title: Typed Translations
+    details: Texts in several languages, with plurals and placeholders. A missing key or parameter is a type error.
+    link: /translation/overview
 ---

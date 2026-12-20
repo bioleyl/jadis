@@ -46,6 +46,10 @@ export default defineConfig({
               text: 'Your First Component',
             },
             {
+              link: '/guides/examples',
+              text: 'Examples',
+            },
+            {
               link: '/guides/vibe-coding',
               text: 'Vibe Coding',
             },
@@ -56,7 +60,7 @@ export default defineConfig({
           ],
         },
         {
-          text: 'Core Concepts',
+          text: 'Concepts',
           items: [
             {
               link: '/guides/lifecycle',
@@ -67,73 +71,17 @@ export default defineConfig({
               text: 'Templates',
             },
             {
-              link: '/guides/shadow-dom',
-              text: 'Shadow DOM',
-            },
-          ],
-        },
-        {
-          text: 'Templating',
-          items: [
-            {
               link: '/templating/css',
               text: 'Styles',
             },
             {
-              link: '/templating/classes',
-              text: 'Toggle Classes',
-            },
-            {
-              link: '/templating/attributes',
-              text: 'Attributes',
+              link: '/guides/shadow-dom',
+              text: 'Shadow DOM',
             },
             {
               link: '/templating/slots',
               text: 'Slots',
             },
-            {
-              link: '/templating/to-template',
-              text: 'toTemplate()',
-            },
-            {
-              link: '/templating/vnodes',
-              text: 'VNodes',
-            },
-          ],
-        },
-        {
-          text: 'DOM Helpers',
-          items: [
-            {
-              link: '/dom/get-element',
-              text: 'getElement()',
-            },
-            {
-              link: '/dom/use-refs',
-              text: 'useRefs()',
-            },
-          ],
-        },
-        {
-          text: 'State & Events',
-          items: [
-            {
-              link: '/state/use-change',
-              text: 'useChange()',
-            },
-            {
-              link: '/state/event-handling',
-              text: 'Event Handling',
-            },
-            {
-              link: '/state/use-events',
-              text: 'useEvents()',
-            },
-          ],
-        },
-        {
-          text: 'Communication',
-          items: [
             {
               link: '/communication/parent-to-child',
               text: 'Parent to Child',
@@ -145,6 +93,27 @@ export default defineConfig({
             {
               link: '/communication/cross-components',
               text: 'Cross-Component',
+            },
+          ],
+        },
+        {
+          text: 'How-to Guides',
+          items: [
+            {
+              link: '/guides/lists',
+              text: 'Update a List',
+            },
+            {
+              link: '/guides/forms',
+              text: 'Build a Form',
+            },
+            {
+              link: '/guides/testing',
+              text: 'Test a Component',
+            },
+            {
+              link: '/guides/extending-jadis',
+              text: 'Extend Jadis',
             },
           ],
         },
@@ -212,7 +181,7 @@ export default defineConfig({
           ],
         },
         {
-          text: 'API Reference',
+          text: 'Reference: Components',
           items: [
             {
               link: '/api/jadis-class',
@@ -220,23 +189,68 @@ export default defineConfig({
             },
             {
               link: '/api/jsx-css-helpers',
-              text: 'JSX / css()',
+              text: 'JSX and css()',
             },
+            {
+              link: '/state/use-change',
+              text: 'useChange()',
+            },
+            {
+              link: '/templating/attributes',
+              text: 'useAttributes()',
+            },
+            {
+              link: '/state/use-events',
+              text: 'useEvents()',
+            },
+            {
+              link: '/dom/use-refs',
+              text: 'useRefs()',
+            },
+            {
+              link: '/dom/get-element',
+              text: 'getElement()',
+            },
+            {
+              link: '/state/event-handling',
+              text: 'on()',
+            },
+            {
+              link: '/templating/classes',
+              text: 'toggleClass()',
+            },
+            {
+              link: '/templating/to-template',
+              text: 'toTemplate()',
+            },
+            {
+              link: '/dom/kill-signal',
+              text: 'killSignal',
+            },
+          ],
+        },
+        {
+          text: 'Reference: Modules',
+          items: [
             {
               link: '/api/create-element',
               text: 'createElement()',
             },
             {
+              link: '/api/create-selector',
+              text: 'createSelector()',
+            },
+            {
+              link: '/templating/vnodes',
+              text: 'VNodes',
+            },
+            {
               link: '/api/assert-and-selectors',
-              text: 'assert() / isComponentSelector()',
+              text: 'assert()',
             },
             {
               link: '/api/bus-class',
               text: 'Bus Class',
-            },
-            {
-              link: '/api/create-selector',
-              text: 'createSelector()',
             },
             {
               link: '/api/router-class',
@@ -253,15 +267,6 @@ export default defineConfig({
             {
               link: '/api/fastify',
               text: '@jadis/fastify',
-            },
-          ],
-        },
-        {
-          text: 'Customization',
-          items: [
-            {
-              link: '/guides/extending-jadis',
-              text: 'Extending Jadis',
             },
           ],
         },

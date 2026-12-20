@@ -26,6 +26,8 @@ export default defineTranslations({
   },
   cart: {
     items: { one: '{count} item', other: '{count} items' },
+    search: 'Search the cart',
+    title: 'Your cart',
     total: 'Total: {amount}',
   },
 });
@@ -45,6 +47,8 @@ export default defineTranslations(en, {
   },
   cart: {
     items: { one: '{count} article', other: '{count} articles' },
+    search: 'Chercher dans le panier',
+    title: 'Votre panier',
     total: 'Total : {amount}',
   },
 });
@@ -153,7 +157,50 @@ Don't name that method `translate`: every element already has a `translate` prop
 
 An application that chooses its language before mounting, and reloads to change it, can write the texts straight in the template instead: `<h2>{i18n.t('home.title')}</h2>`.
 
-`i18n.locales` lists the locales, the source's first, to build a language picker.
+## A Language Picker
+
+`i18n.locales` lists the locales, the source's first. `Intl.DisplayNames` gives each its own name:
+
+```tsx
+import { Jadis } from '@jadis/core';
+
+import { i18n } from './i18n';
+
+const LOCALE_KEY = 'locale';
+const nameOf = (locale: string) => new Intl.DisplayNames([locale], { type: 'language' }).of(locale);
+
+export class LanguagePicker extends Jadis {
+  static readonly selector = 'language-picker';
+
+  templateHtml(): Node {
+    return (
+      <select aria-label="Language">
+        {i18n.locales.map((locale) => (
+          <option value={locale} selected={locale === i18n.locale}>{nameOf(locale)}</option>
+        ))}
+      </select>
+    );
+  }
+
+  onConnect(): void {
+    const select = this.getElement('select');
+    this.on(select, 'change', () => {
+      const locale = i18n.match([select.value]);
+      localStorage.setItem(LOCALE_KEY, locale);
+      void i18n.setLocale(locale);
+    });
+  }
+}
+
+LanguagePicker.register();
+```
+
+At the start, the language chosen last comes before the browser's:
+
+```typescript
+const chosen = localStorage.getItem(LOCALE_KEY);
+await i18n.setLocale(i18n.match(chosen ? [chosen, ...navigator.languages] : navigator.languages));
+```
 
 ## Good to Know
 
@@ -161,7 +208,8 @@ An application that chooses its language before mounting, and reloads to change 
 - **Locales are language tags** (`en`, `fr`, `de-CH`): they choose the plural rules and the number format. Quote a tag that has a hyphen: `{ 'de-CH': () => import('./de-ch') }`.
 - **Each translation loads once**, when its language is first chosen; give its texts directly (`{ fr }`) to bundle them with the application. When `setLocale` is called again before a load ends, the locale asked last wins. A load that fails rejects, keeps the language shown, and is tried again at the next `setLocale`.
 - **Nothing re-renders on its own**: a component follows the language with `useTranslation`, as above.
-- A key the source does not have, which only untyped code can ask for, gives the key itself.
+- A key the source does not have, which only untyped code can ask for, gives the key itself. A text a translation lacks is given in the source language.
+- **On a server, one language per process.** The translator belongs to its module, which every render of a worker shares: a `setLocale` for one visitor would change another's page.
 - An application that does not import the translator does not bundle it.
 
 ## See Also
