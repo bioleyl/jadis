@@ -5,14 +5,22 @@ import type { Planet, PlanetSummary } from './types/planet.types';
 const API_PLANETS = '/api/planets';
 const STATUS_NOT_FOUND = 404;
 
+/** The answer's JSON; an error when the API failed, so that the failure is not drawn as data. */
+async function answerOf<T>(response: Response): Promise<T> {
+  if (!response.ok) {
+    throw new Error(`The API answered ${response.status}`);
+  }
+  return (await response.json()) as T;
+}
+
 /** The API over a way to send requests. */
 function createApi(request: (path: string) => Promise<Response>): Api {
   return {
     planet: async (id) => {
       const response = await request(`${API_PLANETS}/${encodeURIComponent(id)}`);
-      return response.status === STATUS_NOT_FOUND ? undefined : ((await response.json()) as Planet);
+      return response.status === STATUS_NOT_FOUND ? undefined : answerOf<Planet>(response);
     },
-    planets: async () => (await (await request(API_PLANETS)).json()) as PlanetSummary[],
+    planets: async () => answerOf<PlanetSummary[]>(await request(API_PLANETS)),
   };
 }
 

@@ -11,6 +11,8 @@ npm install
 npm run dev
 ```
 
+It needs Node.js 22.18 or newer, which runs TypeScript files as they are.
+
 ## The files
 
 ```
@@ -136,6 +138,9 @@ It exports `render`: the page of a URL. The plugin calls it in a worker thread, 
 ```ts
 import { renderRoute } from '@jadis/core/server';
 
+import { serverApi } from './api';
+import { routes } from './routes';
+
 import type { RenderPage } from '@jadis/fastify';
 
 export const render: RenderPage = async (url, _request, server) => {
@@ -149,14 +154,14 @@ export const render: RenderPage = async (url, _request, server) => {
   }
   return {
     body: rendered.body,
-    head: `<title>${titleOf(rendered)}</title>`,
-    headers: { 'cache-control': 'public, max-age=60' },
+    head: '<title>Recipes</title>',
+    headers: { 'cache-control': 'public, max-age=60' }, // the same page for everyone
     status: rendered.route.name === 'notFound' ? 404 : 200,
   };
 };
 ```
 
-`renderRoute` matches the URL in the route table with the router's own matching, creates what the router would (`<site-root slug="pancakes"><recipe-page slug="pancakes">`), lets `prepare` give the page its data, renders, and writes it. [Data and Responses](./data.md) covers `load`, the status and the title.
+`renderRoute` matches the URL in the route table with the router's own matching, creates what the router would (`<site-root slug="pancakes"><recipe-page slug="pancakes">`), lets `prepare` give the page its data, renders, and writes it. [Data and Responses](./data.md) covers `load`, `loads`, `serverApi`, the status and a title for each page.
 
 ### Stylesheets as files
 
@@ -198,3 +203,8 @@ npm run build && npm start
 ```
 
 Turn JavaScript off in the browser: the pages still show, links are plain links, and a `<form method="get">` is a plain form the server answers.
+
+## Next
+
+- [Data and Responses](./data.md): loading a page's data, sessions, status codes and titles.
+- [Limits and Troubleshooting](./limits.md): when the page flashes, shows empty, or a render fails.

@@ -18,7 +18,10 @@ An npm workspace (`packages/*` and the starter's templates):
   server rendering it hosts.
 - `packages/create`: `@jadis/create`, the project starter, its templates in `templates/` (`ts`, `js`, `ssr`,
   `vanilla`). The CI builds the first three.
-- `packages/docs`: the documentation site (VitePress) on GitHub Pages, deployed at each push to `main`.
+- `packages/docs`: the documentation site (VitePress) on GitHub Pages, deployed at each push to `main`. Its sidebar
+  follows Diátaxis: one tutorial (`guides/first-component.md`), concepts, how-to guides, reference; a page moves in the
+  sidebar, never its address. JSX's rules are written once, in `api/jsx-css-helpers.md`: other pages link there.
+  VitePress reads `{{ }}` outside code fences as a Vue expression, inline code included: wrap it in `::: v-pre`.
 - `plugins/jadis-official/`: the skill for coding agents, listed by `.claude-plugin/marketplace.json` (which
   skills.sh reads too) and copied by `install-skill.sh`. `tests/skill.test.mjs` checks it: the version its manifest
   names is the core's, `SKILL.md` stays short and links each reference, and every link stays inside the plugin's

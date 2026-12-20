@@ -67,7 +67,7 @@ myRouter.mountOn(document.getElementById('app'));
 myRouter.goto('inv', { id: 'abcd' });
 ```
 
-This will navigate `/invoice/abcd`
+This goes to `/invoice/abcd`.
 
 An address only known at run time, carried by a link or a menu, goes through `gotoPath`, its query included; `match` gives the route of a path without going there, or `undefined`:
 
@@ -76,7 +76,28 @@ myRouter.gotoPath('/invoice/abcd?tab=lines');
 myRouter.match('/invoice/abcd'); // { name: 'inv', params: { id: 'abcd' }, … }
 ```
 
-`replace(name, params)` and `replacePath(path)` navigate in place of the current history entry, so back skips the page left: for a page that only sends on to another.
+`replace(name, params)` and `replacePath(path)` navigate in place of the current history entry, so back skips the page left: for a page that only sends on to another:
+
+```javascript
+myRouter.replace('inv', { id: 'abcd' });
+```
+
+`goto`, `gotoPath`, `replace` and `replacePath` throw when no route has the name or matches the path.
+
+### Links
+
+With `links: true`, plain links to the routes work without loading the page again, in history mode:
+
+```javascript
+const myRouter = new Router(routes, { links: true });
+```
+
+```jsx
+<a href="/invoice/abcd">Invoice abcd</a>
+<a href="/files/abcd.pdf" rel="external">Download</a>
+```
+
+See [Good to Know](./overview.md#good-to-know) for the links left to the browser.
 
 ## Use a Root Component
 
@@ -96,6 +117,19 @@ const myRouter = new Router(routes);
 myRouter.mountOn(document.getElementById('app'));
 ```
 
+The layout shows the page through a `<slot>`:
+
+```jsx
+templateHtml() {
+  return (
+    <>
+      <header>My app</header>
+      <main><slot /></main>
+    </>
+  );
+}
+```
+
 Navigating to `/hello/john`, the router will render:
 
 ```html
@@ -107,3 +141,11 @@ Navigating to `/hello/john`, the router will render:
   </div>
 </body>
 ```
+
+The route's parameters are attributes of the layout too. To give several routes one layout, use a [route group](./route-groups.md#using-a-root-component-in-a-group).
+
+## See Also
+
+- [Overview](./overview.md): modes, parameters and following route changes.
+- [Routed Pages](./routed-pages.md): keeping a page between routes.
+- [Router API Reference](../api/router-class.md)

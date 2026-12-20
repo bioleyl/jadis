@@ -77,7 +77,7 @@ class EmitterComponent extends Jadis {
   }
 
   onConnect() {
-    this.getElement('button').addEventListener('click', () => {
+    this.on(this.getElement('button'), 'click', () => {
       myBus.emit('someEvent', 'Hello from EmitterComponent!');
     });
   }
@@ -118,7 +118,7 @@ class EmitterComponent extends Jadis {
   }
 
   onConnect(): void {
-    this.getElement('button').addEventListener('click', () => {
+    this.on(this.getElement('button'), 'click', () => {
       myBus.emit('someEvent', 'Hello from EmitterComponent!');
     });
   }
@@ -160,7 +160,7 @@ class EmitterComponent extends Jadis {
   }
 
   onConnect() {
-    this.getElement('button').addEventListener('click', () => {
+    this.on(this.getElement('button'), 'click', () => {
       myBus.emit('someEvent', 'Hello from EmitterComponent!');
     });
   }

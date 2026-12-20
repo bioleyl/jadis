@@ -6,8 +6,14 @@
 
 A component's class extends `HTMLElement` as its module loads: a DOM must be the global one **before** the app's server code is imported.
 
+```bash
+npm install @happy-dom/global-registrator
+```
+
 ```ts
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
+
+const nodeFetch = globalThis.fetch; // Node's own, before happy-dom's takes its place
 
 GlobalRegistrator.register({
   url: 'http://localhost/',
@@ -17,7 +23,7 @@ GlobalRegistrator.register({
 const { render } = await import('./dist/server/entry-server.js');
 ```
 
-These globals (`window`, `document`, happy-dom's `fetch`) then belong to the whole process: a `fetch` of the server's own code goes through happy-dom's. Keep Node's before registering (`const nodeFetch = globalThis.fetch`), or render in a [worker thread](https://nodejs.org/api/worker_threads.html) of its own, as the plugin does.
+These globals (`window`, `document`, happy-dom's `fetch`) then belong to the whole process: a `fetch` of the server's own code goes through happy-dom's. Keep Node's before registering, as above, or render in a [worker thread](https://nodejs.org/api/worker_threads.html) of its own, as the plugin does.
 
 ## One document, many renders
 
@@ -44,12 +50,15 @@ A cancelled animation's `finished` promise is rejected unhandled by happy-dom, w
 ## Any server
 
 ```ts
-// Express, Hono, a Node http server: the same three steps
-const page = await render(request.url, { cookie: request.headers.cookie ?? '' });
+// With Express; Hono or a Node http server take the same three steps
+const server = { fetch: nodeFetch, origin: 'http://localhost:3000' };
+const page = await render(request.url, { cookie: request.headers.cookie ?? '' }, server);
 const html = shell.replace('<!--app-head-->', () => page.head ?? '').replace('<!--app-body-->', () => page.body);
 response.status(page.status ?? 200).set(page.headers ?? {}).type('html').send(html);
 document.appendChild(document.createComment('')).remove();
 ```
+
+`render` is your server entry: give it what it reads. This one calls the API through `server.fetch`; one that links to [stylesheets as files](../api/server.md#stylesheets-shared-between-roots-and-pages) needs its own `styles` too.
 
 Replace with functions, as above: a replacement string reads `$&` or `$'` in the page (in a code example) as patterns.
 
@@ -58,10 +67,18 @@ Replace with functions, as above: a replacement string reads `$&` or `$'` in the
 Pages that are the same for everyone can be rendered once, at build time, and served as files:
 
 ```ts
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 for (const path of ['/', '/recipes/pancakes', '/recipes/carbonara']) {
-  const rendered = await renderRoute(routes, path, { prepare });
-  writeFileSync(fileOf(path), shell.replace('<!--app-body-->', () => rendered?.body ?? ''));
+  const page = await render(path, { cookie: '' }, server);
+  const folder = join('dist/client', path);
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(
+    join(folder, 'index.html'),
+    shell.replace('<!--app-head-->', () => page.head ?? '').replace('<!--app-body-->', () => page.body)
+  );
 }
 ```
 
-The browser takes them over exactly as it takes over a server's response.
+Read `shell` before the loop: the page `/` is written over `dist/client/index.html`. The browser takes them over exactly as it takes over a server's response.

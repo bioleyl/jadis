@@ -96,7 +96,7 @@ Use it when you:
 Avoid it if you need:
 
 - Complex state management
-- SSR or hydration
+- Hydration that reuses the server's nodes: *Jadis* [renders pages on the server](https://bioleyl.github.io/jadis/server-rendering/overview), but its components render again in the browser
 
 ## What *Jadis* doesn't do (on purpose)
 

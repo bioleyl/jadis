@@ -1,11 +1,11 @@
-# `assert()` and `isComponentSelector()`
+# `assert()`
 
-Two small helpers the library uses itself, exported for your own validation code.
+A small helper the library uses itself, exported for your own validation code.
 
 ## Import
 
 ```typescript
-import { assert, isComponentSelector } from '@jadis/core';
+import { assert } from '@jadis/core';
 ```
 
 ## `assert()`
@@ -46,36 +46,8 @@ Unlike a bare-metal `console.assert` or an optimiser's `invariant`, this check i
 
 ## `isComponentSelector()`
 
-Reports whether a string is a usable custom element name, without throwing.
-
-### Signature
-
-```typescript
-isComponentSelector(key: string): key is ComponentSelector;
-```
-
-Returns `true` when the name starts with a lowercase letter, holds lowercase letters, digits, `.` and `_`, and joins its parts with single hyphens. The names HTML reserves for SVG and MathML are refused.
-
-| Returns | Examples |
-|---|---|
-| `true` | `my-card`, `app.shell-v2_beta`, `x-1` |
-| `false` | `div` (no hyphen), `-bad`, `bad-`, `my--card`, `My-Card`, `font-face` |
-
-Use it when the name arrives at runtime — a plugin registry, a CMS field — and you want to branch rather than crash. [`createSelector()`](./create-selector.md) is the same test with a throw at the end.
-
-```typescript
-import { isComponentSelector } from '@jadis/core';
-
-for (const [name, component] of Object.entries(pluginComponents)) {
-  if (!isComponentSelector(name)) {
-    console.warn(`Skipping plugin component "${name}": not a valid custom element name`);
-    continue;
-  }
-  customElements.define(name, component);
-}
-```
+Documented with [`createSelector()`](./create-selector.md#iscomponentselector), the same test with a throw at the end.
 
 ## See also
 
-- [`createSelector()`](./create-selector.md) — the throwing form.
-- [VNodes](../templating/vnodes.md) — `createVNode()`, `createComponentVNode()` and `mountVNodes()`.
+- [`createSelector()`](./create-selector.md): checking a component's selector.

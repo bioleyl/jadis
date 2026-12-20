@@ -9,6 +9,7 @@ The easiest way to start a project is with a pre-made boilerplate.
 - **JS Boilerplate**
 - **TS Boilerplate**
 - **Server Rendering**: TypeScript, rendered on the server by Fastify
+- **Vanilla**: JavaScript without a bundler or a build step, *Jadis* loaded from a CDN
 
 Create a new project using:
 
@@ -26,7 +27,21 @@ npx @jadis/create ts my-project
 npx @jadis/create ssr my-project
 ```
 
+```bash [Vanilla]
+npx @jadis/create vanilla my-project
+```
+
 :::
+
+Then start it:
+
+```bash
+cd my-project
+npm install
+npm run dev
+```
+
+The `vanilla` boilerplate has nothing to install: serve its folder with a static server, such as `npx serve .`.
 
 The `ssr` boilerplate is an app that [Fastify](https://fastify.dev) renders on the server, then *Jadis* takes over in the browser: see [Server Rendering](../server-rendering/overview.md).
 
@@ -79,7 +94,7 @@ Then in your HTML:
 
 ## Using a CDN
 
-You can also use *Jadis* directly from a CDN like [esm](https://esm.sh/@jadis/core@1.10.0). This example uses DOM APIs directly so it can run without a JSX transform:
+You can also use *Jadis* directly from a CDN like [esm](https://esm.sh/@jadis/core@1.10.1). This example uses DOM APIs directly so it can run without a JSX transform:
 
 ```html
 <!DOCTYPE html>
@@ -94,7 +109,7 @@ You can also use *Jadis* directly from a CDN like [esm](https://esm.sh/@jadis/co
     <script type="importmap">
       {
         "imports": {
-          "@jadis/core": "https://esm.sh/@jadis/core@1.10.0"
+          "@jadis/core": "https://esm.sh/@jadis/core@1.10.1"
         }
       }
     </script>

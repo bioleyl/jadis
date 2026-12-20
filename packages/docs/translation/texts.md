@@ -39,6 +39,20 @@ i18n.t('orders.orderTitle', { order: String(1234) }); // 'Order #1234'
 
 Empty braces, `{}`, are text.
 
+### Money and Dates
+
+The translator formats plain numbers only. Format an amount or a date with `Intl`, in the language shown, and give the result as a string:
+
+```typescript
+const price = new Intl.NumberFormat(i18n.locale, { currency: 'CHF', style: 'currency' });
+const day = new Intl.DateTimeFormat(i18n.locale, { dateStyle: 'long' });
+
+i18n.t('cart.total', { amount: price.format(49.9) });     // 'Total: CHF 49.90'
+i18n.t('orders.sent', { date: day.format(order.sentAt) }); // 'Sent on November 2, 2026'
+```
+
+Make the formats where the text is drawn, so that they follow a change of language.
+
 ## Plural Forms
 
 A text that depends on a number gives one form per plural category. The translator chooses the form of the `count` parameter with the browser's `Intl.PluralRules`:
@@ -82,7 +96,12 @@ import type en from './en';
 
 export default {
   home: { title: 'Willkommen', greeting: 'Hallo {name}!' },
-  cart: { items: { one: '{count} Artikel', other: '{count} Artikel' }, total: 'Summe: {amount}' },
+  cart: {
+    items: { one: '{count} Artikel', other: '{count} Artikel' },
+    search: 'Im Warenkorb suchen',
+    title: 'Ihr Warenkorb',
+    total: 'Summe: {amount}',
+  },
 } satisfies Translations<typeof en>;
 ```
 

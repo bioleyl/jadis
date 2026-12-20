@@ -28,6 +28,18 @@ This setup will result in routes like:
 - `/common-prefix/route-b` → name `groupRouteB`
 - `/common-prefix/route-c` → name `groupRouteC`
 
+A group under a key adds that key to its routes' names. To keep the names as written, spread the group instead:
+
+```javascript
+const routes = defineRoutes({
+  ...defineRouteGroup('/common-prefix', {
+    routeA: { path: '/route-a', page: RouteAPage }, // name: routeA
+  }),
+});
+```
+
+With the prefix `/`, a spread group gives a layout to pages without changing their paths or names.
+
 ## Note on Nested Route Groups
 
 You can also nest a route group inside another route group, which helps when organizing modules or features with deeply structured paths. This is ideal for applications with layered routing logic.
@@ -75,3 +87,10 @@ Going to `/main-section/overview` will render:
   <overview-page></overview-page>
 </main-component>
 ```
+
+The root component is made again with each new page, as the page is. Keep a frame that must hold its state, such as a menu left open, outside the router's mount point. A route's own `rootComponentSelector` wins over its group's.
+
+## See Also
+
+- [Declaring Routes](./routes.md#use-a-root-component): a layout's template.
+- [Router API Reference](../api/router-class.md)
