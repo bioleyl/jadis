@@ -67,6 +67,8 @@ With it no component style applies: a test that reads `getComputedStyle` (what a
 
 `await Jadis.settled()` resolves once no component has an `onConnect` left to call, those an `onConnect` drew included, and once the router gave a page it just showed its route (`onRoute`): one line after drawing a component or a whole page. `await element.connected` waits for one component only. Neither waits for a request a component started: wait for what it draws. On a version without them, wait a task: `await new Promise((resolve) => setTimeout(resolve))`.
 
+With fake timers, run `vi.runOnlyPendingTimers()` before `vi.useRealTimers()`: `onConnect` and the first `onRoute` run on a timer, and a dropped one leaves `Jadis.settled()` waiting, in the tests that follow too.
+
 Never sleep for a fixed time: wait for the step that does the work.
 
 ## A component test

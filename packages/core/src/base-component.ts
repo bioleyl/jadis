@@ -105,6 +105,8 @@ export abstract class Jadis extends HTMLElement {
   private _leaving = false;
   /** Whether the `onConnect` of the current connection has returned. */
   private _onConnectDone = false;
+  /** Whether the `onConnect` of the current connection is counted among those `Jadis.settled()` waits for. */
+  private _onConnectCounted = false;
   /** What `connected` gave while that `onConnect` was still to come. Made when asked: most components never are. */
   private _connectionWaiter: Deferred | undefined;
 
@@ -221,7 +223,8 @@ export abstract class Jadis extends HTMLElement {
   /**
    * Resolves once no component has an `onConnect` left to call, those an `onConnect` connected included, and the
    * router has given the page it showed its route (`onRoute`): one wait covers a page just drawn, mainly in tests.
-   * It does not wait for what a component starts later (a request, a timer).
+   * It does not wait for what a component starts later (a request, a timer). With fake timers, run the pending ones
+   * before restoring the real ones: a dropped timer's `onConnect` never comes.
    * @example
    * ```typescript
    * document.body.append(page);
@@ -259,13 +262,8 @@ export abstract class Jadis extends HTMLElement {
     // onConnect, and running this one too would wire its listeners twice, on the next connection's kill signal.
     const connection = this._abortController.signal;
     onConnectScheduled();
-    setTimeout(() => {
-      try {
-        this.runOnConnect(connection);
-      } finally {
-        onConnectEnded();
-      }
-    });
+    this._onConnectCounted = true;
+    setTimeout(() => this.runOnConnect(connection));
   }
 
   /** Calls `onConnect` for a connection still there, then tells those waiting for it, whether it returned or threw. */
@@ -277,6 +275,7 @@ export abstract class Jadis extends HTMLElement {
       this.onConnect?.();
     } finally {
       this.endConnecting(true);
+      this.uncountOnConnect();
     }
   }
 
@@ -285,6 +284,18 @@ export abstract class Jadis extends HTMLElement {
     this._onConnectDone = onConnectDone;
     this._connectionWaiter?.resolve();
     this._connectionWaiter = undefined;
+  }
+
+  /**
+   * Takes the `onConnect` of this connection out of those `Jadis.settled()` waits for: it ran, or a removal ended its
+   * connection. The removal does not leave it to the task, which may never come (fake timers dropped by a test).
+   */
+  private uncountOnConnect(): void {
+    if (!this._onConnectCounted) {
+      return;
+    }
+    this._onConnectCounted = false;
+    onConnectEnded();
   }
 
   private runConnectActions(): void {
@@ -326,6 +337,7 @@ export abstract class Jadis extends HTMLElement {
     this._attributesInitialized = false;
     this._abortController.abort();
     this.endConnecting(false);
+    this.uncountOnConnect();
     this.onDisconnect?.();
   }
 

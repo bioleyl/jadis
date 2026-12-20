@@ -12,8 +12,9 @@ export function onConnectScheduled(): void {
 }
 
 /**
- * Counts that task as run, with or without its `onConnect`. Called once that `onConnect` has returned: the components
- * it connected are counted already, so the waiters hear only when theirs have run too.
+ * Counts one of them as no longer to come: it was called, or its component was removed first. Called once that
+ * `onConnect` has returned: the components it connected are counted already, so the waiters hear only when theirs have
+ * run too.
  */
 export function onConnectEnded(): void {
   connections.pending -= 1;

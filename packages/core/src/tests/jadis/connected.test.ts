@@ -173,6 +173,28 @@ describe('Jadis — waiting for onConnect', () => {
       expect(child && (await isResolved(child.connected))).toBe(true);
     });
 
+    it('resolves after a removal when the timer of the onConnect was dropped with the fake timers', async () => {
+      vi.useFakeTimers();
+      const child = document.body.appendChild(new ConnectedChild());
+      vi.useRealTimers();
+
+      child.remove();
+
+      expect(await isResolved(Jadis.settled())).toBe(true);
+    });
+
+    it('waits for the onConnect of a component removed and added again before it', async () => {
+      const child = document.body.appendChild(new ConnectedChild());
+      child.remove();
+      await Promise.resolve();
+      document.body.append(child);
+
+      expect(await isResolved(Jadis.settled())).toBe(false);
+      await Jadis.settled();
+
+      expect(calls).toEqual(['child']);
+    });
+
     it('resolves when the components were removed before their onConnect', async () => {
       const child = document.body.appendChild(new ConnectedChild());
       child.remove();
